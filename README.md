@@ -4,6 +4,8 @@ Helps a truck driver pick the safest route for the weather, the load and the clo
 
 Enter an origin, destination, departure time and load weight. ClearHaul finds three routes, checks the forecast at every checkpoint **for the time the truck will be there**, scores the risk and recommends one. A heatmap shows the weather along the corridor for the 48 hours after departure.
 
+**Live app:** https://clearhaul-ten.vercel.app
+
 **Stack:** React 19, TypeScript, MapLibre GL, Django 6, Django REST Framework. No API keys and no database.
 
 ## Run it
