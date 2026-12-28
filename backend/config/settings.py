@@ -20,6 +20,9 @@ ALLOWED_HOSTS = [
 ]
 if render_host := os.getenv("RENDER_EXTERNAL_HOSTNAME"):
     ALLOWED_HOSTS.append(render_host)
+if os.getenv("VERCEL"):
+    # Vercel only forwards requests for this project's own domains.
+    ALLOWED_HOSTS.append(".vercel.app")
 
 INSTALLED_APPS = ["rest_framework", "trips"]
 MIDDLEWARE = [

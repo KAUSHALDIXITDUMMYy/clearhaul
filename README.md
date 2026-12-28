@@ -30,11 +30,13 @@ Tests: `python manage.py test` in `backend`, `npm test` in `frontend`.
 
 ## Deploy
 
-[`render.yaml`](render.yaml) describes one free Render web service. In Render, choose **New > Blueprint**, pick this repository and apply.
+**Vercel:** import the repository. [`vercel.json`](vercel.json) serves the React build from the CDN and sends `/api/*` to Django. The forecast cache is in memory, so each running instance keeps its own.
+
+**Render:** choose **New > Blueprint** and pick the repository. [`render.yaml`](render.yaml) runs the [`Dockerfile`](Dockerfile) as one web service.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated host names (Render's is added automatically) | `localhost,127.0.0.1` |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated host names (Vercel's and Render's are added automatically) | `localhost,127.0.0.1` |
 | `DJANGO_SECRET_KEY` | Django secret | random at each start |
 | `DJANGO_DEBUG` | `1` turns on debug mode | `0` |
 | `OPEN_METEO_API_KEY` | Uses Open-Meteo's paid endpoint, for higher limits | none |
