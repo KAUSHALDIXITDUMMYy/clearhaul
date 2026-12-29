@@ -1,4 +1,4 @@
-import { clock } from "../lib/format";
+import { clock, reading } from "../lib/format";
 import { LEVELS } from "../lib/risk";
 import type { Checkpoint } from "../types";
 
@@ -22,9 +22,9 @@ export function checkpointCard(checkpoint: Checkpoint): HTMLElement {
   add(card, "div", clock(checkpoint.eta, checkpoint.timezone));
   const list = add(card, "dl", "");
   const rows = [
-    ["Wind", `${checkpoint.wind_mph.toFixed(1)} mph (gusts ${Math.round(checkpoint.gust_mph)})`],
-    ["Rain", `${checkpoint.rain_in_hr.toFixed(2)} in/hr`],
-    ["Snow", `${checkpoint.snow_in_hr.toFixed(1)} in/hr`],
+    ["Wind", `${reading(checkpoint.wind_mph, 1)} mph (gusts ${Math.round(checkpoint.gust_mph)})`],
+    ["Rain", `${reading(checkpoint.rain_in_hr, 2)} in/hr`],
+    ["Snow", `${reading(checkpoint.snow_in_hr, 1)} in/hr`],
   ];
   for (const [term, value] of rows) {
     add(list, "dt", term);

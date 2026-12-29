@@ -45,8 +45,9 @@ class Forecast:
         Rain and snow are totals for the hour *before* each stamp, so the total
         that covers this moment is the one at the next stamp.
 
-        Readings are rounded to the precision shown in the app, so the number a
-        driver sees is exactly the number the risk rules judged.
+        Readings keep their precision, because rounding 1.004 in/hr of rain to 1.00
+        would hide a No Travel reading. Rounding to 6 decimals only removes
+        floating-point noise.
         """
         position = (timestamp - self.start) / HOUR
         i = math.floor(position)
@@ -59,10 +60,10 @@ class Forecast:
         wind = self.wind[i] + (self.wind[i + 1] - self.wind[i]) * t
         gusts = [g for g in (self.gust[i], self.gust[i + 1]) if g is not None]
         return Weather(
-            wind_mph=round(wind, 1),
+            wind_mph=round(wind, 6),
             gust_mph=round(max([wind, *gusts]), 1),
-            rain_in_hr=round(self.rain[i + 1], 2),
-            snow_in_hr=round(self.snow[i + 1], 1),
+            rain_in_hr=round(self.rain[i + 1], 6),
+            snow_in_hr=round(self.snow[i + 1], 6),
         )
 
 

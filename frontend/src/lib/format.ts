@@ -3,6 +3,10 @@ export function duration(seconds: number): string {
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
 
+/** A weather reading. Extra decimals appear only when the server kept them (see `displayed` in risk.py). */
+export const reading = (value: number, decimals: number) =>
+  value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: 6 });
+
 export const miles = (value: number) => `${Math.round(value).toLocaleString("en-US")} mi`;
 
 /** "Tue 3:40 PM CST", in the given time zone, or the browser's when omitted. */

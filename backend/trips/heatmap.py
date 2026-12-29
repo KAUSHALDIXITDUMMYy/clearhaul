@@ -3,7 +3,7 @@
 import math
 
 from .geo import MILES_PER_DEG_LAT, LatLon, haversine
-from .risk import THRESHOLDS, intensity
+from .risk import THRESHOLDS, displayed, intensity
 from .weather import HOUR, get_forecasts
 
 HOURS = 48
@@ -67,9 +67,9 @@ def build_heatmap(paths: list[list[LatLon]], departure: float, load_lb: float) -
     for hour in range(HOURS + 1):
         readings = [forecasts[location].at(departure + hour * HOUR) for location in locations]
         layers["risk"].append([r and round(intensity(r, load_lb), 2) for r in readings])
-        layers["wind"].append([r and r.wind_mph for r in readings])
-        layers["rain"].append([r and r.rain_in_hr for r in readings])
-        layers["snow"].append([r and r.snow_in_hr for r in readings])
+        layers["wind"].append([r and displayed(r.wind_mph, "wind") for r in readings])
+        layers["rain"].append([r and displayed(r.rain_in_hr, "rain") for r in readings])
+        layers["snow"].append([r and displayed(r.snow_in_hr, "snow") for r in readings])
 
     return {
         "hours": HOURS,

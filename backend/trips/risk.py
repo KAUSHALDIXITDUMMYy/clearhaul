@@ -39,6 +39,7 @@ THRESHOLDS = {
     "rain": (0.10, 0.25, 0.50, 1.00),
     "snow": (0.5, 1.0, 2.0, 3.0),
 }
+DECIMALS = {"wind": 1, "rain": 2, "snow": 1}  # usual precision shown to the driver
 HEAVY_LOAD_LB = 30_000  # above this, 45-54 mph wind becomes No Travel
 VERY_HEAVY_LOAD_LB = 40_000  # above this, 35-44 mph wind becomes Severe
 
@@ -53,6 +54,25 @@ def _band(value: float, condition: str) -> Risk:
     if value > top or (condition == "wind" and value == top):
         return Risk.NO_TRAVEL
     return Risk(sum(value >= bound for bound in lower))
+
+
+def displayed(value: float, condition: str) -> float:
+    """Round a reading for display without moving it into another band.
+
+    Decimals are added only where needed: 0.304 in/hr of rain shows as 0.30, but
+    1.004 stays 1.004, because "1.00" would contradict its No Travel level.
+    """
+    for decimals in range(DECIMALS[condition], 6):
+        rounded = round(value, decimals)
+        if _band(rounded, condition) == _band(value, condition):
+            return rounded
+    return value
+
+
+def _text(value: float, condition: str) -> str:
+    shown = displayed(value, condition)
+    usual = f"{shown:.{DECIMALS[condition]}f}"
+    return usual if float(usual) == shown else f"{shown:.6f}".rstrip("0")
 
 
 def wind_risk(wind_mph: float, load_lb: float) -> Risk:
@@ -76,26 +96,27 @@ def assess(weather: Weather, load_lb: float) -> Assessment:
     else:
         parts = []
         if wind == level:
-            text = f"{weather.wind_mph:.1f} mph wind"
+            text = f"{_text(weather.wind_mph, 'wind')} mph wind"
             if wind > _band(weather.wind_mph, "wind"):
                 text += f" with a {load_lb:,.0f} lb load"
             parts.append(text)
         if snow == level:
-            parts.append(f"{weather.snow_in_hr:.1f} in/hr snow")
+            parts.append(f"{_text(weather.snow_in_hr, 'snow')} in/hr snow")
         if rain == level:
-            parts.append(f"{weather.rain_in_hr:.2f} in/hr rain")
+            parts.append(f"{_text(weather.rain_in_hr, 'rain')} in/hr rain")
         reason = " and ".join(parts)
     return Assessment(level, wind, rain, snow, reason)
 
 
 def _fraction(value: float, condition: str) -> float:
     """Position of a value on the 0-4 risk scale, linear inside each band."""
-    lower = 0.0
-    for band, upper in enumerate(THRESHOLDS[condition]):
-        if value < upper:
-            return band + (value - lower) / (upper - lower)
-        lower = upper
-    return 4.0
+    band = _band(value, condition)
+    if band == Risk.NO_TRAVEL:
+        return 4.0
+    bounds = (0.0, *THRESHOLDS[condition])
+    lower, upper = bounds[band], bounds[band + 1]
+    # Stay below the next whole number, which would read as the next level.
+    return band + min(0.99, (value - lower) / (upper - lower))
 
 
 def intensity(weather: Weather, load_lb: float) -> float:

@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from .errors import PlanningError
 from .geo import LatLon, TimedPath
 from .recommend import RouteScore, explain, rank
-from .risk import Assessment, Risk, Weather, assess
+from .risk import Assessment, Risk, Weather, assess, displayed
 from .routing import ROUTE_COUNT, Route, find_routes
 from .weather import Forecast, get_forecasts, snap_points
 
@@ -93,10 +93,10 @@ def _serialize_checkpoint(checkpoint: Checkpoint) -> dict:
         "timezone": checkpoint.timezone,
         "level": risk.level,
         "reason": risk.reason,
-        "wind_mph": weather.wind_mph,
+        "wind_mph": displayed(weather.wind_mph, "wind"),
         "gust_mph": weather.gust_mph,
-        "rain_in_hr": weather.rain_in_hr,
-        "snow_in_hr": weather.snow_in_hr,
+        "rain_in_hr": displayed(weather.rain_in_hr, "rain"),
+        "snow_in_hr": displayed(weather.snow_in_hr, "snow"),
         "wind_level": risk.wind,
         "rain_level": risk.rain,
         "snow_level": risk.snow,

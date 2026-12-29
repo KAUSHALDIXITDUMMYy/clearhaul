@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from trips.risk import Risk, Weather, assess, intensity, wind_risk
+from trips.risk import Risk, Weather, assess, displayed, intensity, wind_risk
 
 
 def weather(wind=0.0, rain=0.0, snow=0.0):
@@ -23,13 +23,13 @@ class ThresholdTests(SimpleTestCase):
     def test_rain(self):
         self.check("rain", [
             (0.09, Risk.LOW), (0.10, Risk.MODERATE), (0.25, Risk.HIGH),
-            (0.50, Risk.SEVERE), (1.00, Risk.SEVERE), (1.01, Risk.NO_TRAVEL),
+            (0.50, Risk.SEVERE), (1.00, Risk.SEVERE), (1.004, Risk.NO_TRAVEL),
         ])
 
     def test_snow(self):
         self.check("snow", [
             (0.49, Risk.LOW), (0.5, Risk.MODERATE), (1.0, Risk.HIGH),
-            (2.0, Risk.SEVERE), (3.0, Risk.SEVERE), (3.1, Risk.NO_TRAVEL),
+            (2.0, Risk.SEVERE), (3.0, Risk.SEVERE), (3.04, Risk.NO_TRAVEL),
         ])
 
 
@@ -59,6 +59,25 @@ class AssessTests(SimpleTestCase):
     def test_reason_mentions_load_only_when_it_raised_the_level(self):
         self.assertIn("42,000 lb", assess(weather(wind=38), 42_000).reason)
         self.assertNotIn("lb", assess(weather(wind=38), 20_000).reason)
+
+    def test_displayed_readings_never_contradict_the_level(self):
+        cases = [
+            ("rain", 1.004, 1.004), ("rain", 0.098, 0.098), ("rain", 0.304, 0.30),
+            ("snow", 3.04, 3.04), ("snow", 1.52, 1.5), ("wind", 34.96, 34.96), ("wind", 30.04, 30.0),
+        ]
+        for condition, value, expected in cases:
+            with self.subTest(condition=condition, value=value):
+                self.assertEqual(displayed(value, condition), expected)
+        self.assertEqual(assess(weather(rain=1.004), 0).reason, "1.004 in/hr rain")
+        self.assertEqual(assess(weather(snow=3.04), 0).reason, "3.04 in/hr snow")
+
+    def test_heatmap_agrees_with_the_level_at_the_edges(self):
+        for reading in (
+            weather(rain=1.0), weather(rain=1.004), weather(rain=0.4999), weather(snow=3.0),
+            weather(snow=3.04), weather(wind=54.96), weather(wind=55),
+        ):
+            with self.subTest(reading=reading):
+                self.assertEqual(int(round(intensity(reading, 0), 2)), assess(reading, 0).level)
 
     def test_heatmap_intensity_matches_level(self):
         for wind in range(0, 70):

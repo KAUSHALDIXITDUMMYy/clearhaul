@@ -72,6 +72,7 @@ Checkpoints fall every 10, 25 or 50 miles, plus the destination. Each ETA comes 
 
 - **Wind** is a reading at the hour, so it is interpolated to the ETA. The rules use sustained wind; gusts appear in the map popup.
 - **Rain and snow** are totals for the hour *before* each timestamp, so the app reads the total for the hour that contains the ETA.
+- **Readings are judged before rounding**, so 1.004 in/hr of rain is No travel. Extra decimals are shown only when the rounded number would contradict the level.
 - A missing forecast stops the plan with a message. It is never treated as good weather.
 
 ### Risk

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { clock } from "../lib/format";
+import { clock, reading } from "../lib/format";
 import type { Route } from "../types";
 import RiskBadge from "./RiskBadge";
 
@@ -56,13 +56,13 @@ export default function CheckpointTable({ route, active, onActivate }: Props) {
               </td>
               <td>{clock(checkpoint.eta, checkpoint.timezone)}</td>
               <td className={checkpoint.wind_level ? "flag" : undefined}>
-                {checkpoint.wind_mph.toFixed(1)}
+                {reading(checkpoint.wind_mph, 1)}
               </td>
               <td className={checkpoint.rain_level ? "flag" : undefined}>
-                {checkpoint.rain_in_hr.toFixed(2)}
+                {reading(checkpoint.rain_in_hr, 2)}
               </td>
               <td className={checkpoint.snow_level ? "flag" : undefined}>
-                {checkpoint.snow_in_hr.toFixed(1)}
+                {reading(checkpoint.snow_in_hr, 1)}
               </td>
               <td>
                 <RiskBadge level={checkpoint.level} />

@@ -6,6 +6,7 @@ from django.test import SimpleTestCase
 
 from trips import weather
 from trips.errors import PlanningError
+from trips.risk import Risk, assess
 from trips.weather import HOUR, Forecast, get_forecasts, snap_points
 
 
@@ -25,9 +26,20 @@ class ForecastTests(SimpleTestCase):
         self.assertEqual(f.at(1.25 * HOUR).rain_in_hr, 0.6)
         self.assertEqual(f.at(2.25 * HOUR).rain_in_hr, 0)
 
-    def test_risk_judges_the_value_that_is_displayed(self):
-        f = forecast(rain=[0, 0.098, 0, 0])
-        self.assertEqual(f.at(0).rain_in_hr, 0.10)
+    def test_risk_judges_the_unrounded_forecast(self):
+        cases = [
+            ("rain", 1.004, Risk.NO_TRAVEL), ("rain", 1.0, Risk.SEVERE), ("rain", 0.098, Risk.LOW),
+            ("snow", 3.04, Risk.NO_TRAVEL), ("snow", 3.0, Risk.SEVERE), ("snow", 0.46, Risk.LOW),
+            ("wind", 54.96, Risk.SEVERE), ("wind", 55.0, Risk.NO_TRAVEL), ("wind", 34.96, Risk.MODERATE),
+        ]
+        for condition, value, expected in cases:
+            with self.subTest(condition=condition, value=value):
+                reading = forecast(**{condition: [value] * 4}).at(0.5 * HOUR)
+                self.assertEqual(assess(reading, 10_000).level, expected)
+
+    def test_floating_point_noise_does_not_change_the_level(self):
+        f = forecast(rain=[1.0000000000000002] * 4)
+        self.assertEqual(assess(f.at(0), 10_000).level, Risk.SEVERE)
 
     def test_missing_or_out_of_range_data_is_none(self):
         self.assertIsNone(forecast().at(-1))
